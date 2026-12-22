@@ -1,0 +1,54 @@
+#!/bin/bash
+
+SCRIPT_DIR="$(dirname "$(readlink -fm "$0")")"
+. "${SCRIPT_DIR}/tasks-gem5-common.sh"
+. "${SCRIPT_DIR}/tasks-gem5.defaults.config"
+
+# Tasks are registered with declare_task in *.task.sh files
+for t in "$SCRIPT_DIR"/*.task.sh ; do . "${t}" ; done
+
+help() {
+    echo "Use: $0 TASK [OPTIONS]..."
+    echo ""
+    echo "Where TASK can be any of the following:"
+    for t in ${TASKS[@]} ; do
+        echo "    $t: ${TASK_HELP[$t]}"
+    done
+
+    echo "
+    Configuration will be read from '${SCRIPT_DIR}/tasks-gem5.defaults.config' and '${SCRIPT_DIR}/tasks-gem5.config'.
+
+    After configuration, the usual order of tasks is as follows:
+        build, get-base-resources, build-benchmarks, update-benchmarks-image, create-boot-checkpoints, generate-simulation-scripts, check-simulations.
+
+    Prerequisites:
+     - GCC, scons and python 3 to build gem5 and the benchmarks (or apptainer, see APPTAINER_SANDBOX).
+     - debugfs and mke2fs (e2fsprogs) and sfdisk (fdisk), to modify disk images (or apptainer).
+     - GCC cross compiler for other architectures.
+     - Link to the PARSEC repository in '${GEM5_ROOT}/gem5_path/benchmarks/parsec' (if enabled).
+     - Link to the Splash-3 repository in '${GEM5_ROOT}/gem5_path/benchmarks/Splash-3' (if enabled).
+"
+}
+
+if [ -e "${SCRIPT_DIR}/tasks-gem5.config" ] ; then 
+    . "${SCRIPT_DIR}/tasks-gem5.config"
+else
+    help
+    error_and_exit "Configuration file not found at '${SCRIPT_DIR}/tasks-gem5.config'."$'\n'"You may want to create it using '${SCRIPT_DIR}/tasks-gem5.template.config as a starting point."
+fi
+
+if [[ $# -eq 0 ]] ; then
+    help
+    exit 0
+fi
+
+TASK="$1"
+shift
+
+if is_known_task "$TASK" ; then
+    task_"$TASK" "$@"
+else
+    echo "$(color red "Unkown task '$TASK'.")" 1>&2
+    help
+    exit 1
+fi

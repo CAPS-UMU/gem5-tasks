@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+#SBATCH --output=${output_directory_base}/slurm_logs/%a.out
+#SBATCH --error=${output_directory_base}/slurm_logs/%a.err
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=${cpus_per_task}
+
+echo "Starting task $SLURM_ARRAY_TASK_ID"
+
+run_command="$(sed -n "$SLURM_ARRAY_TASK_ID"p ${output_directory_base}/job_array_mapping)"
+echo "Running '$run_command'"
+$run_command
+
+echo "Finished task $SLURM_ARRAY_TASK_ID"

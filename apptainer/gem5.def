@@ -1,0 +1,50 @@
+Bootstrap: docker
+From: ubuntu:24.04
+
+# Apptainer config for gem5 25
+
+# TODO:
+# - Include minimal option that skips go, llvm, pprof, gdbserver, valgrind...
+
+%post
+    # Prevent interactive prompts from halting the build
+    export DEBIAN_FRONTEND=noninteractive
+
+    apt -y update && apt -y upgrade && apt -y install \
+    build-essential \
+    scons \
+    python3-dev \
+    git \
+    e2fsprogs \
+    fdisk \
+    pre-commit \
+    zlib1g \
+    zlib1g-dev \
+    libprotobuf-dev \
+    protobuf-compiler \
+    libprotoc-dev \
+    libgoogle-perftools-dev \
+    libboost-all-dev \
+    libhdf5-serial-dev \
+    python3-pydot \
+    python3-venv \
+    python3-tk \
+    mypy \
+    m4 \
+    libcapstone-dev \
+    libpng-dev \
+    libelf-dev \
+    pkg-config \
+    wget \
+    cmake \
+    doxygen \
+    mold \
+    valgrind \
+    gdbserver \
+    golang-go \
+    llvm # Should make pprof faster by replacing addr2line
+
+    GOBIN=/usr/local/bin go install github.com/google/pprof@latest
+
+%environment
+    export XDG_CACHE_HOME=/tmp/
